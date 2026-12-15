@@ -2,30 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deerkill Staff Attendance Form</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background: #462770;
-    }
-    iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      border: none;
-    }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: #462770; }
+    iframe { display: block; width: 100%; height: 100%; height: 100dvh; border: none; }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbycf309qGlBj_MM2LgUUG5Aq3fJ-rgnhwCUVRS29X1g9kT4etrE_DjtELJpQ08KO2Ye/exec"
-    allow="fullscreen"
-    scrolling="yes">
-  </iframe>
+  <iframe id="form" title="Staff Attendance Form" allow="fullscreen"></iframe>
+  <script>
+    // Add ?practice=1 to this page's address to try the form without saving anything.
+    const FORM_URL = 'https://script.google.com/macros/s/AKfycbycf309qGlBj_MM2LgUUG5Aq3fJ-rgnhwCUVRS29X1g9kT4etrE_DjtELJpQ08KO2Ye/exec';
+    const KEY = 'staffAttendanceName';
+
+    // Phones often clear what a framed page stores, so this page remembers the
+    // person's name on their phone and hands it to the form.
+    addEventListener('message', e => {
+      if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+      try {
+        if (e.data.attendance === 'ready') e.source.postMessage({ attendance: 'name', name: localStorage.getItem(KEY) || '' }, e.origin);
+        if (e.data.attendance === 'save') {
+          const name = String(e.data.name || '').slice(0, 100);
+          name ? localStorage.setItem(KEY, name) : localStorage.removeItem(KEY);
+        }
+      } catch (err) {}
+    });
+
+    document.getElementById('form').src = FORM_URL + (new URLSearchParams(location.search).has('practice') ? '?practice=1' : '');
+  </script>
 </body>
 </html>
